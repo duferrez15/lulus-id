@@ -19,9 +19,9 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- NAVBAR -->
-  <nav class="bg-navy-dark border-b border-blue-900/60 sticky top-0 z-50">
+  <nav class="bg-navy-dark border-b border-blue-900/60 sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 py-3.5 flex justify-between items-center">
-      <div class="flex items-center gap-2.5 cursor-pointer" onclick="showView('home')">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="handleLogoClick()">
         <div class="w-9 h-9 rounded-xl bg-gold text-slate-900 font-extrabold flex items-center justify-center text-lg shadow">L</div>
         <div>
           <span class="font-extrabold text-xl tracking-tight text-white">lulus<span class="text-gold">.id</span></span>
@@ -96,7 +96,7 @@
           <div class="bg-blue-950 px-4 py-1.5 rounded-xl border border-gold/40 font-mono text-lg font-extrabold text-gold" id="exam-timer">
             100:00
           </div>
-          <button onclick="confirmFinishExam()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-4 py-2 rounded-xl text-sm transition">
+          <button onclick="openExitModal('finish')" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-4 py-2 rounded-xl text-sm transition">
             Selesai Ujian
           </button>
         </div>
@@ -176,6 +176,31 @@
 
   </main>
 
+  <!-- MODAL KONFIRMASI AKHIRI SESI UJIAN -->
+  <div id="exit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-navy-card border-2 border-gold/60 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl text-center space-y-5 animate-fade-in">
+      <div class="w-14 h-14 rounded-2xl bg-amber-400/20 border border-amber-400 text-gold flex items-center justify-center text-3xl mx-auto">
+        ⚠️
+      </div>
+      <div class="space-y-2">
+        <h3 id="exit-modal-title" class="text-xl sm:text-2xl font-extrabold text-white">
+          Yakin Akhiri Sesi Ujian?
+        </h3>
+        <p id="exit-modal-desc" class="text-sm text-blue-100 leading-relaxed">
+          Anda baru menjawab <b id="answered-count-text" class="text-gold">0 dari 110</b> soal. Jika sesi diakhiri sekarang, jawaban Anda akan langsung dikumpulkan dan dinilai.
+        </p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-3 pt-2">
+        <button onclick="closeExitModal()" class="flex-1 bg-gold hover:bg-gold-dark text-slate-950 font-extrabold py-3 px-4 rounded-xl text-sm transition">
+          Lanjutkan Ujian
+        </button>
+        <button onclick="confirmEndSession()" class="flex-1 bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/40 font-bold py-3 px-4 rounded-xl text-sm transition">
+          Ya, Akhiri Sesi
+        </button>
+      </div>
+    </div>
+  </div>
+
   <footer class="bg-navy-dark border-t border-blue-900/60 py-5 text-center text-xs text-blue-300">
     © 2026 <span class="text-gold font-bold">lulus.id</span> (@lulus.in.id) — Platform Simulasi CAT SKD CPNS
   </footer>
@@ -193,6 +218,7 @@
     let doubtFlags = {};
     let timerInterval = null;
     let secondsLeft = 6000;
+    let isExamActive = false;
 
     async function init() {
       const { data: { session } } = await db.auth.getSession();
@@ -234,8 +260,20 @@
     }
 
     async function logout() {
+      if (isExamActive) {
+        openExitModal('back');
+        return;
+      }
       await db.auth.signOut();
       location.reload();
+    }
+
+    function handleLogoClick() {
+      if (isExamActive) {
+        openExitModal('back');
+      } else {
+        showView('home');
+      }
     }
 
     function showView(viewName) {
@@ -244,6 +282,45 @@
       });
       document.getElementById('view-' + viewName).classList.remove('hidden');
       window.scrollTo(0, 0);
+    }
+
+    // =================================================================
+    // PENGAMAN TOMBOL BACK BROWSER & REFRESH TAB SAAT UJIAN BERLANGSUNG
+    // =================================================================
+    window.addEventListener('popstate', function () {
+      if (isExamActive) {
+        // Kunci kembali state history agar halaman tidak berpindah mundur
+        history.pushState({ examGuard: true }, '', window.location.href);
+        openExitModal('back');
+      }
+    });
+
+    window.addEventListener('beforeunload', function (e) {
+      if (isExamActive) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    function openExitModal(triggerType) {
+      const answeredCount = Object.keys(userAnswers).length;
+      document.getElementById('answered-count-text').textContent = `${answeredCount} dari ${questions.length}`;
+      
+      if (triggerType === 'back') {
+        document.getElementById('exit-modal-title').textContent = 'Yakin Akhiri Sesi Ujian?';
+      } else {
+        document.getElementById('exit-modal-title').textContent = 'Selesaikan & Kumpulkan Ujian?';
+      }
+      document.getElementById('exit-modal').classList.remove('hidden');
+    }
+
+    function closeExitModal() {
+      document.getElementById('exit-modal').classList.add('hidden');
+    }
+
+    function confirmEndSession() {
+      closeExitModal();
+      finishExam();
     }
 
     async function loadPackages() {
@@ -287,6 +364,10 @@
       userAnswers = {};
       doubtFlags = {};
       secondsLeft = durationMinutes * 60;
+      isExamActive = true;
+
+      // Tanam state pelindung tombol Back saat ujian dimulai
+      history.pushState({ examGuard: true }, '', window.location.href);
 
       showView('exam');
       renderQuestion();
@@ -370,13 +451,8 @@
       }).join('');
     }
 
-    function confirmFinishExam() {
-      if (confirm('Apakah Anda yakin ingin mengakhiri ujian dan melihat hasil skor?')) {
-        finishExam();
-      }
-    }
-
     async function finishExam() {
+      isExamActive = false;
       clearInterval(timerInterval);
       let twk = 0, tiu = 0, tkp = 0;
 
