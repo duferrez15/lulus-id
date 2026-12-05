@@ -253,9 +253,9 @@
   <script>
     const SUPABASE_URL = 'https://dsxspvvjygdbirinkdxg.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_Jsh_fV-dKwFzxbZUZabSJw_fFyU24SX';
-    const ADMIN_WA = '6281234567890';         // Sesuaikan nomor WA Anda
-    const DANA_NUMBER = '081234567890';       // Sesuaikan nomor DANA Anda
-    const DANA_NAME = 'Duferrez Putra Devis';  // Sesuaikan nama DANA Anda
+    const ADMIN_WA = '6281234567890';         // Ganti dengan nomor WA Anda (awalan 62)
+    const DANA_NUMBER = '081234567890';       // Ganti dengan nomor DANA Anda
+    const DANA_NAME = 'Duferrez Putra Devis';  // Ganti dengan nama di akun DANA Anda
 
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -623,24 +623,101 @@
       }
 
       document.getElementById('review-list').innerHTML = questions.map(q => {
-        const ans = userAnswers[q.id] || 'Tidak Dijawab';
+        const ans = userAnswers[q.id] || null;
         const scores = { A: q.score_a, B: q.score_b, C: q.score_c, D: q.score_d, E: q.score_e };
         const bestOpt = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
-        const bestVal = q['option_' + bestOpt.toLowerCase()];
-        const bestImgHTML = bestVal && bestVal.startsWith('data:image/')
-          ? `<img src="${bestVal}" alt="Kunci ${bestOpt}" class="h-20 border rounded-lg p-1 bg-slate-50 inline-block mt-2" />`
-          : '';
-        return `
-          <div class="bg-white text-slate-800 rounded-2xl p-6 space-y-3 shadow">
-            <div class="flex justify-between text-xs font-bold">
-              <span class="text-blue-900">No. ${q.number} • ${q.category} (${q.sub_topic || ''})</span>
-              <span>Jawaban Anda: <b class="text-blue-700">${ans}</b> | Kunci Terbaik: <b class="text-emerald-600">${bestOpt}</b></span>
+        const earnedPts = ans ? (scores[ans] || 0) : 0;
+
+        let statusPill = '';
+        if (!ans) {
+          statusPill = `<span class="bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full">Tidak Dijawab (0 Poin)</span>`;
+        } else if (ans === bestOpt) {
+          statusPill = `<span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">✅ Tepat (+${earnedPts} Poin)</span>`;
+        } else {
+          statusPill = `<span class="bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full">❌ Kurang Tepat (+${earnedPts} Poin)</span>`;
+        }
+
+        const opts = ['A', 'B', 'C', 'D', 'E'];
+        const optTexts = [q.option_a, q.option_b, q.option_c, q.option_d, q.option_e];
+        const isImageOptions = optTexts[0] && optTexts[0].startsWith('data:image/');
+
+        let optionsReviewHTML = '';
+        if (isImageOptions) {
+          optionsReviewHTML = `
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
+              ${opts.map((letter, i) => {
+                const isBest = letter === bestOpt;
+                const isUserPick = letter === ans;
+                let borderClass = 'border-slate-200 bg-slate-50/70';
+                let tagHTML = '';
+                if (isBest) {
+                  borderClass = 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-500/20';
+                  tagHTML = `<span class="text-[10px] font-extrabold bg-emerald-600 text-white px-2 py-0.5 rounded">Kunci</span>`;
+                } else if (isUserPick) {
+                  borderClass = 'border-rose-400 bg-rose-50';
+                  tagHTML = `<span class="text-[10px] font-extrabold bg-rose-600 text-white px-2 py-0.5 rounded">Pilihanmu</span>`;
+                }
+                return `
+                  <div class="p-2.5 rounded-xl border-2 ${borderClass} flex flex-col items-center gap-1.5">
+                    <div class="w-full flex justify-between items-center">
+                      <span class="w-6 h-6 rounded-md flex items-center justify-center text-xs font-extrabold ${isBest ? 'bg-emerald-600 text-white' : (isUserPick ? 'bg-rose-600 text-white' : 'bg-slate-200 text-slate-700')}">${letter}</span>
+                      ${tagHTML}
+                    </div>
+                    <img src="${optTexts[i]}" alt="Opsi ${letter}" class="h-20 w-auto object-contain" />
+                  </div>
+                `;
+              }).join('')}
             </div>
-            <p class="font-medium text-sm sm:text-base whitespace-pre-line">${q.question_text}</p>
-            ${q.image_url ? `<img src="${q.image_url}" class="max-h-48 border rounded-lg" />` : ''}
-            ${bestImgHTML}
-            <div class="bg-amber-50 border-l-4 border-amber-400 p-3.5 rounded-r-xl text-sm text-slate-700">
-              <strong class="text-amber-900 block mb-1">💡 Pembahasan lulus.id:</strong>
+          `;
+        } else {
+          optionsReviewHTML = `
+            <div class="space-y-2 pt-1">
+              ${opts.map((letter, i) => {
+                const isBest = letter === bestOpt;
+                const isUserPick = letter === ans;
+                const optScore = scores[letter] || 0;
+                let rowClass = 'border-slate-200 bg-slate-50/60 text-slate-700';
+                let badgeClass = 'bg-slate-200 text-slate-700';
+                let labelRight = '';
+
+                if (isBest) {
+                  rowClass = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+                  badgeClass = 'bg-emerald-600 text-white';
+                  labelRight = `<span class="ml-auto shrink-0 text-[11px] font-extrabold text-emerald-700 bg-emerald-200/70 px-2 py-0.5 rounded">✓ Kunci (${optScore} Poin)</span>`;
+                } else if (isUserPick) {
+                  rowClass = 'border-rose-400 bg-rose-50 text-rose-950 font-semibold';
+                  badgeClass = 'bg-rose-600 text-white';
+                  labelRight = `<span class="ml-auto shrink-0 text-[11px] font-extrabold text-rose-700 bg-rose-200/70 px-2 py-0.5 rounded">✕ Pilihanmu (${optScore} Poin)</span>`;
+                } else if (q.category === 'TKP') {
+                  labelRight = `<span class="ml-auto shrink-0 text-[11px] font-semibold text-slate-400">${optScore} Poin</span>`;
+                }
+
+                return `
+                  <div class="p-3 rounded-xl border ${rowClass} flex items-start gap-2.5 text-xs sm:text-sm">
+                    <span class="w-6 h-6 rounded-md flex items-center justify-center text-xs font-extrabold shrink-0 ${badgeClass}">${letter}</span>
+                    <span class="flex-1 leading-relaxed">${optTexts[i]}</span>
+                    ${labelRight}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="bg-white text-slate-800 rounded-2xl p-6 space-y-4 shadow-lg border border-slate-200">
+            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3 text-xs font-bold">
+              <span class="text-blue-950 text-sm">Soal No. ${q.number} • <span class="text-blue-700">${q.category}</span> (${q.sub_topic || ''})</span>
+              ${statusPill}
+            </div>
+
+            <p class="font-medium text-sm sm:text-base leading-relaxed whitespace-pre-line text-slate-900">${q.question_text}</p>
+            ${q.image_url ? `<img src="${q.image_url}" alt="Gambar Soal No. ${q.number}" class="max-h-60 rounded-xl border p-2 bg-slate-50 mx-auto" />` : ''}
+
+            ${optionsReviewHTML}
+
+            <div class="bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-xl text-sm text-slate-700 leading-relaxed">
+              <strong class="text-amber-950 block mb-1">💡 Pembahasan & Kunci Jawaban (${bestOpt}):</strong>
               ${q.explanation || 'Pembahasan belum tersedia.'}
             </div>
           </div>
