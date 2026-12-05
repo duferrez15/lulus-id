@@ -29,9 +29,7 @@
         </div>
       </div>
 
-      <div id="auth-section" class="flex items-center gap-3">
-        <!-- Diisi otomatis oleh JS -->
-      </div>
+      <div id="auth-section" class="flex items-center gap-3"></div>
     </div>
   </nav>
 
@@ -103,7 +101,6 @@
       </div>
 
       <div class="grid lg:grid-cols-3 gap-6">
-        <!-- KARTU SOAL -->
         <div class="lg:col-span-2 bg-white text-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
           <div class="flex justify-between items-center border-b pb-3">
             <span class="font-extrabold text-lg text-blue-950">Soal No. <span id="q-number">1</span></span>
@@ -128,7 +125,6 @@
           </div>
         </div>
 
-        <!-- NAVIGASI NOMOR -->
         <div class="bg-navy-card rounded-3xl p-6 border border-blue-800/60 space-y-4 h-fit">
           <h4 class="font-bold text-sm uppercase tracking-wider text-blue-200">Navigasi Nomor Soal</h4>
           <div id="number-grid" class="grid grid-cols-5 gap-2 max-h-80 overflow-y-auto pr-1"></div>
@@ -176,17 +172,59 @@
 
   </main>
 
+  <!-- MODAL PEMBAYARAN KHUSUS DANA -->
+  <div id="payment-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-navy-card border-2 border-gold rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl text-center space-y-4 my-auto">
+      <div class="flex justify-between items-center border-b border-blue-800 pb-3">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-gold">🔓 Buka Akses Paket Premium</span>
+        <button onclick="closePaymentModal()" class="text-blue-200 hover:text-white text-lg font-bold">✕</button>
+      </div>
+
+      <div class="space-y-1">
+        <h3 id="pay-pkg-title" class="text-lg font-extrabold text-white">Nama Paket</h3>
+        <div id="pay-pkg-price" class="text-3xl font-extrabold text-gold">Rp15.000</div>
+      </div>
+
+      <!-- KARTU NOMOR DANA -->
+      <div class="bg-sky-500/15 border-2 border-sky-400/50 rounded-2xl p-4 space-y-2.5">
+        <div class="inline-flex items-center gap-1.5 bg-sky-500 text-white text-xs font-extrabold px-3 py-1 rounded-full">
+          <span>💙 Pembayaran via DANA</span>
+        </div>
+        <div>
+          <div class="text-xs text-blue-200">Nomor Tujuan DANA:</div>
+          <div id="pay-dana-number" class="text-2xl font-mono font-extrabold text-white tracking-wider mt-0.5">081234567890</div>
+          <div class="text-xs text-sky-300 font-semibold mt-0.5">a.n. <span id="pay-dana-name">Nama Pemilik DANA</span></div>
+        </div>
+        <button onclick="copyDanaNumber()" id="btn-copy-dana" class="bg-white hover:bg-slate-100 text-slate-900 font-extrabold text-xs px-4 py-2 rounded-xl shadow transition">
+          📋 Salin Nomor DANA
+        </button>
+      </div>
+
+      <div class="bg-navy-dark/90 p-3.5 rounded-2xl text-left text-xs text-blue-100 space-y-1.5 border border-blue-800">
+        <p class="font-bold text-gold">Cara Aktivasi Instan:</p>
+        <p>1. Salin nomor DANA di atas dan transfer sesuai nominal paket (bisa dari aplikasi DANA atau transfer bank ke DANA).</p>
+        <p>2. Klik tombol konfirmasi di bawah untuk mengirim bukti transfer ke WhatsApp Admin.</p>
+        <p>3. Admin akan langsung membuka kunci soal pada akun Google Anda.</p>
+      </div>
+
+      <div class="space-y-2 pt-1">
+        <button onclick="confirmPaymentWA()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold py-3 px-4 rounded-xl text-sm transition shadow-lg">
+          ✅ Saya Sudah Transfer (Kirim Bukti via WA)
+        </button>
+        <button onclick="closePaymentModal()" class="w-full bg-blue-950 hover:bg-blue-900 text-blue-200 font-semibold py-2.5 rounded-xl text-xs">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL KONFIRMASI AKHIRI SESI UJIAN -->
   <div id="exit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-navy-card border-2 border-gold/60 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl text-center space-y-5 animate-fade-in">
-      <div class="w-14 h-14 rounded-2xl bg-amber-400/20 border border-amber-400 text-gold flex items-center justify-center text-3xl mx-auto">
-        ⚠️
-      </div>
+    <div class="bg-navy-card border-2 border-gold/60 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl text-center space-y-5">
+      <div class="w-14 h-14 rounded-2xl bg-amber-400/20 border border-amber-400 text-gold flex items-center justify-center text-3xl mx-auto">⚠️</div>
       <div class="space-y-2">
-        <h3 id="exit-modal-title" class="text-xl sm:text-2xl font-extrabold text-white">
-          Yakin Akhiri Sesi Ujian?
-        </h3>
-        <p id="exit-modal-desc" class="text-sm text-blue-100 leading-relaxed">
+        <h3 id="exit-modal-title" class="text-xl sm:text-2xl font-extrabold text-white">Yakin Akhiri Sesi Ujian?</h3>
+        <p class="text-sm text-blue-100 leading-relaxed">
           Anda baru menjawab <b id="answered-count-text" class="text-gold">0 dari 110</b> soal. Jika sesi diakhiri sekarang, jawaban Anda akan langsung dikumpulkan dan dinilai.
         </p>
       </div>
@@ -206,11 +244,20 @@
   </footer>
 
   <script>
+    // =================================================================
+    // PENGATURAN SUPABASE & AKUN DANA / WHATSAPP ADMIN
+    // =================================================================
     const SUPABASE_URL = 'https://dsxspvvjygdbirinkdxg.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_Jsh_fV-dKwFzxbZUZabSJw_fFyU24SX';
+    const ADMIN_WA = '6281234567890';        // Ganti dengan nomor WA Anda (awalan 62)
+    const DANA_NUMBER = '081234567890';      // Ganti dengan nomor DANA Anda (awalan 08)
+    const DANA_NAME = 'Duferrez Putra Devis'; // Ganti dengan nama di akun DANA Anda
+
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let currentUser = null;
+    let userAccessMap = {};
+    let selectedPayPkg = null;
     let activePackage = null;
     let questions = [];
     let currentIdx = 0;
@@ -224,14 +271,21 @@
       const { data: { session } } = await db.auth.getSession();
       currentUser = session?.user || null;
       renderAuth();
-      loadPackages();
+      if (currentUser) await loadUserAccess();
+      await loadPackages();
       loadLeaderboard();
       if (currentUser) loadHistory();
 
-      db.auth.onAuthStateChange((_event, session) => {
+      db.auth.onAuthStateChange(async (_event, session) => {
         currentUser = session?.user || null;
         renderAuth();
-        if (currentUser) loadHistory();
+        if (currentUser) {
+          await loadUserAccess();
+          loadHistory();
+        } else {
+          userAccessMap = {};
+        }
+        await loadPackages();
       });
     }
 
@@ -260,20 +314,14 @@
     }
 
     async function logout() {
-      if (isExamActive) {
-        openExitModal('back');
-        return;
-      }
+      if (isExamActive) { openExitModal('back'); return; }
       await db.auth.signOut();
       location.reload();
     }
 
     function handleLogoClick() {
-      if (isExamActive) {
-        openExitModal('back');
-      } else {
-        showView('home');
-      }
+      if (isExamActive) openExitModal('back');
+      else showView('home');
     }
 
     function showView(viewName) {
@@ -284,12 +332,8 @@
       window.scrollTo(0, 0);
     }
 
-    // =================================================================
-    // PENGAMAN TOMBOL BACK BROWSER & REFRESH TAB SAAT UJIAN BERLANGSUNG
-    // =================================================================
     window.addEventListener('popstate', function () {
       if (isExamActive) {
-        // Kunci kembali state history agar halaman tidak berpindah mundur
         history.pushState({ examGuard: true }, '', window.location.href);
         openExitModal('back');
       }
@@ -305,46 +349,123 @@
     function openExitModal(triggerType) {
       const answeredCount = Object.keys(userAnswers).length;
       document.getElementById('answered-count-text').textContent = `${answeredCount} dari ${questions.length}`;
-      
-      if (triggerType === 'back') {
-        document.getElementById('exit-modal-title').textContent = 'Yakin Akhiri Sesi Ujian?';
-      } else {
-        document.getElementById('exit-modal-title').textContent = 'Selesaikan & Kumpulkan Ujian?';
-      }
+      document.getElementById('exit-modal-title').textContent = triggerType === 'back' ? 'Yakin Akhiri Sesi Ujian?' : 'Selesaikan & Kumpulkan Ujian?';
       document.getElementById('exit-modal').classList.remove('hidden');
     }
 
-    function closeExitModal() {
-      document.getElementById('exit-modal').classList.add('hidden');
+    function closeExitModal() { document.getElementById('exit-modal').classList.add('hidden'); }
+    function confirmEndSession() { closeExitModal(); finishExam(); }
+
+    async function loadUserAccess() {
+      const { data } = await db.from('user_access').select('package_id, status').eq('user_id', currentUser.id);
+      userAccessMap = {};
+      if (data) {
+        data.forEach(row => { userAccessMap[row.package_id] = row.status; });
+      }
     }
 
-    function confirmEndSession() {
-      closeExitModal();
-      finishExam();
+    function formatRupiah(angka) {
+      return 'Rp' + Number(angka).toLocaleString('id-ID');
     }
 
     async function loadPackages() {
-      const { data, error } = await db.from('packages').select('*').eq('is_active', true);
+      const { data, error } = await db.from('packages').select('*').eq('is_active', true).order('created_at', { ascending: true });
       const container = document.getElementById('packages-list');
       if (error || !data?.length) {
         container.innerHTML = `<div class="text-blue-200 text-sm">Belum ada paket tryout aktif.</div>`;
         return;
       }
-      container.innerHTML = data.map(pkg => `
-        <div class="bg-navy-card rounded-2xl p-6 border border-blue-800 flex flex-col justify-between gap-4 shadow-lg">
-          <div class="space-y-2">
-            <div class="flex justify-between items-center">
-              <span class="text-xs font-bold bg-blue-950 text-gold px-2.5 py-1 rounded-lg">⏱ ${pkg.duration_minutes} Menit</span>
-              <span class="text-xs text-emerald-400 font-bold">GRATIS</span>
+      container.innerHTML = data.map(pkg => {
+        const isFree = !pkg.price || pkg.price === 0;
+        const accessStatus = userAccessMap[pkg.id];
+        const hasAccess = isFree || accessStatus === 'approved';
+
+        let badgeHTML = isFree
+          ? `<span class="text-xs text-emerald-400 font-bold bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/30">GRATIS</span>`
+          : `<span class="text-xs text-gold font-extrabold bg-amber-500/10 px-2.5 py-1 rounded-lg border border-gold/40">🔒 ${formatRupiah(pkg.price)}</span>`;
+
+        let btnHTML = '';
+        if (hasAccess) {
+          btnHTML = `
+            <button onclick="startExam('${pkg.id}', '${pkg.title}', ${pkg.duration_minutes})" class="w-full bg-gold hover:bg-gold-dark text-slate-950 font-extrabold py-3 rounded-xl text-sm transition">
+              Mulai Kerjakan Tryout →
+            </button>
+          `;
+        } else if (accessStatus === 'pending') {
+          btnHTML = `
+            <button onclick="openPaymentModal('${pkg.id}', '${pkg.title}', ${pkg.price})" class="w-full bg-amber-500/20 hover:bg-amber-500/30 text-gold border border-gold/50 font-bold py-3 rounded-xl text-sm transition">
+              ⏳ Menunggu Konfirmasi Admin (Kirim Ulang Bukti)
+            </button>
+          `;
+        } else {
+          btnHTML = `
+            <button onclick="openPaymentModal('${pkg.id}', '${pkg.title}', ${pkg.price})" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold py-3 rounded-xl text-sm transition shadow-lg">
+              🔓 Beli Paket via DANA (${formatRupiah(pkg.price)})
+            </button>
+          `;
+        }
+
+        return `
+          <div class="bg-navy-card rounded-2xl p-6 border ${hasAccess ? 'border-blue-800' : 'border-gold/50'} flex flex-col justify-between gap-4 shadow-lg">
+            <div class="space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-bold bg-blue-950 text-blue-200 px-2.5 py-1 rounded-lg">⏱ ${pkg.duration_minutes} Menit</span>
+                ${badgeHTML}
+              </div>
+              <h3 class="text-xl font-extrabold text-white">${pkg.title}</h3>
+              <p class="text-sm text-blue-200">${pkg.description || ''}</p>
             </div>
-            <h3 class="text-xl font-extrabold text-white">${pkg.title}</h3>
-            <p class="text-sm text-blue-200">${pkg.description || ''}</p>
+            ${btnHTML}
           </div>
-          <button onclick="startExam('${pkg.id}', '${pkg.title}', ${pkg.duration_minutes})" class="w-full bg-gold hover:bg-gold-dark text-slate-950 font-extrabold py-3 rounded-xl text-sm transition">
-            Mulai Kerjakan Tryout →
-          </button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+    }
+
+    function openPaymentModal(pkgId, pkgTitle, price) {
+      if (!currentUser) {
+        alert('Silakan login menggunakan akun Google terlebih dahulu agar akses paket otomatis terhubung ke akun Anda!');
+        loginGoogle();
+        return;
+      }
+      selectedPayPkg = { id: pkgId, title: pkgTitle, price: price };
+      document.getElementById('pay-pkg-title').textContent = pkgTitle;
+      document.getElementById('pay-pkg-price').textContent = formatRupiah(price);
+      document.getElementById('pay-dana-number').textContent = DANA_NUMBER;
+      document.getElementById('pay-dana-name').textContent = DANA_NAME;
+      document.getElementById('btn-copy-dana').textContent = '📋 Salin Nomor DANA';
+      document.getElementById('payment-modal').classList.remove('hidden');
+    }
+
+    function closePaymentModal() {
+      document.getElementById('payment-modal').classList.add('hidden');
+    }
+
+    function copyDanaNumber() {
+      navigator.clipboard.writeText(DANA_NUMBER).then(() => {
+        const btn = document.getElementById('btn-copy-dana');
+        btn.textContent = '✅ Nomor DANA Tersalin!';
+        setTimeout(() => { btn.textContent = '📋 Salin Nomor DANA'; }, 2500);
+      });
+    }
+
+    async function confirmPaymentWA() {
+      if (!currentUser || !selectedPayPkg) return;
+      const userName = currentUser.user_metadata?.full_name || currentUser.email.split('@')[0];
+
+      await db.from('user_access').upsert({
+        user_id: currentUser.id,
+        user_name: userName,
+        user_email: currentUser.email,
+        package_id: selectedPayPkg.id,
+        status: 'pending'
+      }, { onConflict: 'user_id,package_id' });
+
+      await loadUserAccess();
+      await loadPackages();
+      closePaymentModal();
+
+      const pesan = `Halo Admin lulus.id! Saya sudah melakukan transfer DANA untuk membuka akses tryout:\n\n• *Nama:* ${userName}\n• *Email Akun:* ${currentUser.email}\n• *Paket:* ${selectedPayPkg.title} (${formatRupiah(selectedPayPkg.price)})\n• *Tujuan:* DANA (${DANA_NUMBER})\n\nBerikut saya lampirkan bukti transfernya. Mohon diaktifkan ya, terima kasih!`;
+      window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(pesan)}`, '_blank');
     }
 
     async function startExam(pkgId, pkgTitle, durationMinutes) {
@@ -355,7 +476,7 @@
       }
       const { data, error } = await db.from('questions').select('*').eq('package_id', pkgId).order('number', { ascending: true });
       if (error || !data?.length) {
-        alert('Soal pada paket ini belum tersedia.');
+        alert('Akses terkunci atau soal belum tersedia. Pastikan pembayaran paket Anda sudah dikonfirmasi oleh Admin.');
         return;
       }
       activePackage = { id: pkgId, title: pkgTitle };
@@ -366,7 +487,6 @@
       secondsLeft = durationMinutes * 60;
       isExamActive = true;
 
-      // Tanam state pelindung tombol Back saat ujian dimulai
       history.pushState({ examGuard: true }, '', window.location.href);
 
       showView('exam');
@@ -422,24 +542,10 @@
       renderGrid();
     }
 
-    function selectOption(qId, letter) {
-      userAnswers[qId] = letter;
-      renderQuestion();
-    }
-
-    function toggleDoubt() {
-      const qId = questions[currentIdx].id;
-      doubtFlags[qId] = !doubtFlags[qId];
-      renderGrid();
-    }
-
-    function prevQuestion() {
-      if (currentIdx > 0) { currentIdx--; renderQuestion(); }
-    }
-
-    function nextQuestion() {
-      if (currentIdx < questions.length - 1) { currentIdx++; renderQuestion(); }
-    }
+    function selectOption(qId, letter) { userAnswers[qId] = letter; renderQuestion(); }
+    function toggleDoubt() { const qId = questions[currentIdx].id; doubtFlags[qId] = !doubtFlags[qId]; renderGrid(); }
+    function prevQuestion() { if (currentIdx > 0) { currentIdx--; renderQuestion(); } }
+    function nextQuestion() { if (currentIdx < questions.length - 1) { currentIdx++; renderQuestion(); } }
 
     function renderGrid() {
       document.getElementById('number-grid').innerHTML = questions.map((q, idx) => {
