@@ -36,7 +36,7 @@
   <!-- MAIN CONTENT -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
 
-<!-- 1. VIEW: HOME / DASHBOARD -->
+    <!-- 1. VIEW: HOME / DASHBOARD -->
     <section id="view-home" class="space-y-8">
       <div class="bg-navy-card rounded-3xl p-6 sm:p-10 border border-blue-800/60 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
         <div class="space-y-4 max-w-2xl">
@@ -116,7 +116,7 @@
           </div>
 
           <div id="q-text" class="text-base sm:text-lg font-medium leading-relaxed whitespace-pre-line"></div>
-          <img id="q-image" class="hidden max-h-64 rounded-xl border mx-auto" alt="Gambar Soal" />
+          <img id="q-image" class="hidden max-h-72 rounded-xl border mx-auto" alt="Gambar Soal" />
 
           <div id="q-options" class="space-y-3"></div>
 
@@ -193,7 +193,6 @@
         <div id="pay-pkg-price" class="text-3xl font-extrabold text-gold">Rp15.000</div>
       </div>
 
-      <!-- KARTU NOMOR DANA -->
       <div class="bg-sky-500/15 border-2 border-sky-400/50 rounded-2xl p-4 space-y-2.5">
         <div class="inline-flex items-center gap-1.5 bg-sky-500 text-white text-xs font-extrabold px-3 py-1 rounded-full">
           <span>💙 Pembayaran via DANA</span>
@@ -210,7 +209,7 @@
 
       <div class="bg-navy-dark/90 p-3.5 rounded-2xl text-left text-xs text-blue-100 space-y-1.5 border border-blue-800">
         <p class="font-bold text-gold">Cara Aktivasi Instan:</p>
-        <p>1. Salin nomor DANA di atas dan transfer sesuai nominal paket (bisa dari aplikasi DANA atau transfer bank ke DANA).</p>
+        <p>1. Salin nomor DANA di atas dan transfer sesuai nominal paket.</p>
         <p>2. Klik tombol konfirmasi di bawah untuk mengirim bukti transfer ke WhatsApp Admin.</p>
         <p>3. Admin akan langsung membuka kunci soal pada akun Google Anda.</p>
       </div>
@@ -252,14 +251,11 @@
   </footer>
 
   <script>
-    // =================================================================
-    // PENGATURAN SUPABASE & AKUN DANA / WHATSAPP ADMIN
-    // =================================================================
     const SUPABASE_URL = 'https://dsxspvvjygdbirinkdxg.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_Jsh_fV-dKwFzxbZUZabSJw_fFyU24SX';
-    const ADMIN_WA = '6289678133789';        // Ganti dengan nomor WA Anda (awalan 62)
-    const DANA_NUMBER = '6289678133789';      // Ganti dengan nomor DANA Anda (awalan 08)
-    const DANA_NAME = 'Duferrez Putra Devis'; // Ganti dengan nama di akun DANA Anda
+    const ADMIN_WA = '6281234567890';         // Sesuaikan nomor WA Anda
+    const DANA_NUMBER = '081234567890';       // Sesuaikan nomor DANA Anda
+    const DANA_NAME = 'Duferrez Putra Devis';  // Sesuaikan nama DANA Anda
 
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -444,9 +440,7 @@
       document.getElementById('payment-modal').classList.remove('hidden');
     }
 
-    function closePaymentModal() {
-      document.getElementById('payment-modal').classList.add('hidden');
-    }
+    function closePaymentModal() { document.getElementById('payment-modal').classList.add('hidden'); }
 
     function copyDanaNumber() {
       navigator.clipboard.writeText(DANA_NUMBER).then(() => {
@@ -536,16 +530,34 @@
       const opts = ['A', 'B', 'C', 'D', 'E'];
       const optTexts = [q.option_a, q.option_b, q.option_c, q.option_d, q.option_e];
       const selected = userAnswers[q.id];
+      const isImageOptions = optTexts[0] && optTexts[0].startsWith('data:image/');
 
-      document.getElementById('q-options').innerHTML = opts.map((letter, i) => {
-        const isSelected = selected === letter;
-        return `
-          <button onclick="selectOption('${q.id}', '${letter}')" class="w-full text-left p-4 rounded-2xl border-2 transition flex items-start gap-3 ${isSelected ? 'border-blue-900 bg-blue-50 font-bold text-blue-950' : 'border-slate-200 hover:border-blue-300 text-slate-700'}">
-            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${isSelected ? 'bg-blue-900 text-white' : 'bg-slate-200 text-slate-700'}">${letter}</span>
-            <span class="text-sm sm:text-base">${optTexts[i]}</span>
-          </button>
-        `;
-      }).join('');
+      const optionsContainer = document.getElementById('q-options');
+      if (isImageOptions) {
+        optionsContainer.className = 'grid grid-cols-2 sm:grid-cols-3 gap-3';
+        optionsContainer.innerHTML = opts.map((letter, i) => {
+          const isSelected = selected === letter;
+          return `
+            <button onclick="selectOption('${q.id}', '${letter}')" class="p-3 rounded-2xl border-2 transition flex flex-col items-center gap-2 ${isSelected ? 'border-blue-900 bg-blue-50 ring-2 ring-blue-900/20' : 'border-slate-200 hover:border-blue-300 bg-white'}">
+              <div class="w-full flex justify-start">
+                <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold ${isSelected ? 'bg-blue-900 text-white' : 'bg-slate-200 text-slate-700'}">${letter}</span>
+              </div>
+              <img src="${optTexts[i]}" alt="Opsi ${letter}" class="h-24 w-auto object-contain" />
+            </button>
+          `;
+        }).join('');
+      } else {
+        optionsContainer.className = 'space-y-3';
+        optionsContainer.innerHTML = opts.map((letter, i) => {
+          const isSelected = selected === letter;
+          return `
+            <button onclick="selectOption('${q.id}', '${letter}')" class="w-full text-left p-4 rounded-2xl border-2 transition flex items-start gap-3 ${isSelected ? 'border-blue-900 bg-blue-50 font-bold text-blue-950' : 'border-slate-200 hover:border-blue-300 text-slate-700'}">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${isSelected ? 'bg-blue-900 text-white' : 'bg-slate-200 text-slate-700'}">${letter}</span>
+              <span class="text-sm sm:text-base">${optTexts[i]}</span>
+            </button>
+          `;
+        }).join('');
+      }
 
       renderGrid();
     }
@@ -614,13 +626,19 @@
         const ans = userAnswers[q.id] || 'Tidak Dijawab';
         const scores = { A: q.score_a, B: q.score_b, C: q.score_c, D: q.score_d, E: q.score_e };
         const bestOpt = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+        const bestVal = q['option_' + bestOpt.toLowerCase()];
+        const bestImgHTML = bestVal && bestVal.startsWith('data:image/')
+          ? `<img src="${bestVal}" alt="Kunci ${bestOpt}" class="h-20 border rounded-lg p-1 bg-slate-50 inline-block mt-2" />`
+          : '';
         return `
           <div class="bg-white text-slate-800 rounded-2xl p-6 space-y-3 shadow">
             <div class="flex justify-between text-xs font-bold">
               <span class="text-blue-900">No. ${q.number} • ${q.category} (${q.sub_topic || ''})</span>
               <span>Jawaban Anda: <b class="text-blue-700">${ans}</b> | Kunci Terbaik: <b class="text-emerald-600">${bestOpt}</b></span>
             </div>
-            <p class="font-medium text-sm sm:text-base">${q.question_text}</p>
+            <p class="font-medium text-sm sm:text-base whitespace-pre-line">${q.question_text}</p>
+            ${q.image_url ? `<img src="${q.image_url}" class="max-h-48 border rounded-lg" />` : ''}
+            ${bestImgHTML}
             <div class="bg-amber-50 border-l-4 border-amber-400 p-3.5 rounded-r-xl text-sm text-slate-700">
               <strong class="text-amber-900 block mb-1">💡 Pembahasan lulus.id:</strong>
               ${q.explanation || 'Pembahasan belum tersedia.'}
